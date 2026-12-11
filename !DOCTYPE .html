@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>계산기 광인 양민혁 3.0</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #291313;
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  color: #ffcf38;
+  text-shadow: 3px 3px #a31c0d;
+}
+
+.game {
+  max-width: 500px;
+  margin: auto;
+  padding: 15px;
+}
+
+.stats {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 15px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+button {
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid orange;
+  background: #fff1d5;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button.active {
+  background: #ffbf35;
+}
+
+.stage {
+  position: relative;
+  margin-top: 20px;
+  background: radial-gradient(#ff9b24, #622016);
+  border: 4px solid orange;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+svg {
+  width: 100%;
+  display: block;
+}
+
+.character {
+  transform-origin: 200px 265px;
+}
+
+.hit {
+  animation: shake .4s;
+}
+
+@keyframes shake {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-13deg); }
+  60% { transform: rotate(11deg); }
+  100% { transform: rotate(0); }
+}
+
+.effect {
+  position: absolute;
+  top: 20px;
+  width: 100%;
+  font-size: 30px;
+  font-weight: bold;
+  color: yellow;
+  text-shadow: 2px 2px red;
+  pointer-events: none;
+}
+
+.message {
+  color: #ffdb65;
+  font-size: 18px;
+  font-weight: bold;
+  min-height: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>🔥 계산기 광인 양민혁 🔥</h1>
+<p>엑셀 최강자의 계산기 대폭주 3.0</p>
+
+<div class="stats">
+⭐ 점수 <span id="score">0</span>
+🔥 콤보 <span id="combo">0</span>
+</div>
+
+<div class="tools">
+<button onclick="selectTool('🍳','후라이팬',this)" class="active">🍳 후라이팬</button>
+<button onclick="selectTool('⚾','방망이',this)">⚾ 방망이</button>
+<button onclick="selectTool('🪵','목각',this)">🪵 목각</button>
+<button onclick="selectTool('🔨','뿅망치',this)">🔨 뿅망치</button>
+<button onclick="selectTool('🐟','생선',this)">🐟 생선</button>
+<button onclick="selectTool('🧮','계산기',this)">🧮 계산기</button>
+</div>
+
+<div class="stage" onclick="hitCharacter()">
+
+<svg viewBox="0 0 400 370">
+
+<!-- 배경 -->
+<rect width="400" height="370" fill="#742610"/>
+
+<!-- 불꽃 -->
+<path d="M90 340 Q60 250 110 180 L130 230
+L165 120 195 210 230 130 270 230
+290 170 Q340 260 310 340Z"
+fill="#ffb52b" stroke="#ed4c12" stroke-width="5"/>
+
+<!-- 캐릭터 -->
+<g id="character" class="character">
+
+<!-- 가디건 -->
+<path d="M88 370 Q85 274 146 266
+L253 266 Q315 275 313 370Z"
+fill="#c8a27d" stroke="#65432e" stroke-width="5"/>
+
+<!-- 티셔츠 -->
+<path d="M168 271 L200 336 232 271Z"
+fill="#fff4e7"/>
+
+<!-- 목 -->
+<rect x="181" y="241" width="38" height="45"
+rx="12" fill="#eab38b"/>
+
+<!-- 얼굴 -->
+<ellipse cx="200" cy="178" rx="81" ry="98"
+fill="#f2c49f" stroke="#754b36" stroke-width="4"/>
+
+<!-- 머리카락 -->
+<path d="M119 151 Q93 111 120 89
+L136 103 Q131 65 161 75
+L170 95 Q181 49 203 74
+L215 94 Q242 59 252 87
+L256 102 Q284 76 290 116
+L279 153 Q259 132 240 145
+L223 128 204 145 183 130
+162 148 141 134Z"
+fill="#2c211e" stroke="#1a1515" stroke-width="4"/>
+
+<!-- 빨간 머리띠 -->
+<path d="M119 143 Q200 128 281 143
+L279 166 Q200 150 121 166Z"
+fill="#c82b30"/>
+
+<text x="200" y="154"
+text-anchor="middle"
+font-size="12"
+font-weight="bold"
+fill="white">계산 광인</text>
+
+<!-- 눈썹 -->
+<g stroke="#42271f" stroke-width="5"
+fill="none" stroke-linecap="round">
+<path id="brow1" d="M143 170 Q160 164 178 170"/>
+<path id="brow2" d="M222 170 Q240 164 257 170"/>
+</g>
+
+<!-- 눈 -->
+<g id="eyes">
+<ellipse cx="161" cy="194" rx="12" ry="14" fill="white"/>
+<ellipse cx="239" cy="194" rx="12" ry="14" fill="white"/>
+
+<circle id="pupil1" cx="163" cy="195" r="6" fill="#28211e"/>
+<circle id="pupil2" cx="241" cy="195" r="6" fill="#28211e"/>
+</g>
+
+<!-- 감은 눈 -->
+<g id="closedEyes" opacity="0"
+stroke="#57392b" stroke-width="5"
+fill="none" stroke-linecap="round">
+<path d="M145 194 Q161 207 177 194"/>
+<path d="M223 194 Q239 207 255 194"/>
+</g>
+
+<!-- 안경 -->
+<g id="glasses" fill="none"
+stroke="#503b32" stroke-width="5">
+<circle cx="160" cy="193" r="30"/>
+<circle cx="240" cy="193" r="30"/>
+<path d="M190 190 Q200 182 210 190"/>
+</g>
+
+<!-- 코 -->
+<path d="M199 197 Q189 219 202 222"
+fill="none" stroke="#bd805e" stroke-width="3"/>
+
+<!-- 입 -->
+<path id="mouth"
+d="M183 242 Q200 252 217 242"
+fill="none"
+stroke="#753a34"
+stroke-width="5"
+stroke-linecap="round"/>
+
+<!-- 땀 -->
+<g id="sweat" opacity="0" fill="#89e8ff">
+<path d="M284 155 Q300 177 285 181 Q273 176 284 155Z"/>
+<path d="M111 216 Q125 234 112 240 Q101 234 111 216Z"/>
+</g>
+
+<!-- 계산기 -->
+<g transform="translate(170 293) rotate(-8)">
+<rect width="62" height="65" rx="5"
+fill="#c5cdd0" stroke="#45535b" stroke-width="4"/>
+
+<rect x="7" y="7" width="48" height="17"
+fill="#82988d"/>
+
+<g fill="#4c5962">
+<rect x="8" y="31" width="12" height="11"/>
+<rect x="25" y="31" width="12" height="11"/>
+<rect x="42" y="31" width="12" height="11"/>
+<rect x="8" y="47" width="12" height="11"/>
+<rect x="25" y="47" width="12" height="11"/>
+<rect x="42" y="47" width="12" height="11"/>
+</g>
+</g>
+
+</g>
+</svg>
+
+<div id="effect" class="effect"></div>
+</div>
+
+<p id="message" class="message">
+아이템을 선택하고 캐릭터를 터치해 봐!
+</p>
+
+<button onclick="resetGame()">🔄 다시 시작</button>
+
+</div>
+
+<script>
+let score = 0;
+let combo = 0;
+let lastHit = 0;
+
+let toolIcon = "🍳";
+let toolName = "후라이팬";
+let reactionTimer;
+
+const reactions = [
+  {
+    mouth: "M186 239 Q200 271 214 239Z",
+    text: "아야야! 내 엑셀 수식!!",
+    type: "wide"
+  },
+  {
+    mouth: "M180 244 Q200 225 220 244",
+    text: "으악! 계산기가 삐졌어!",
+    type: "closed"
+  },
+  {
+    mouth: "M188 236 Q200 268 212 236Z",
+    text: "앗! 머리가 빙글빙글!",
+    type: "sweat"
+  },
+  {
+    mouth: "M182 245 Q200 263 218 245",
+    text: "아이쿠! 안경이 삐뚤어졌잖아!",
+    type: "tilt"
+  },
+  {
+    mouth: "M187 242 Q200 230 213 242",
+    text: "으으! SUM 함수가 생각 안 나!",
+    type: "closed"
+  },
+  {
+    mouth: "M189 237 Q200 258 211 237Z",
+    text: "아이고! 숫자가 두 개로 보여!",
+    type: "side"
+  },
+  {
+    mouth: "M180 242 Q200 274 220 242Z",
+    text: "으아아! #VALUE! 오류 발생!",
+    type: "wide"
+  },
+  {
+    mouth: "M185 245 Q200 231 215 245",
+    text: "아야! 내 소중한 계산기!",
+    type: "sweat"
+  },
+  {
+    mouth: "M186 242 Q200 257 214 242",
+    text: "잠깐! 엑셀 저장부터!",
+    type: "tilt"
+  },
+  {
+    mouth: "M190 235 Q200 265 210 235Z",
+    text: "계산력 50000% 과부하!",
+    type: "wide"
+  },
+  {
+    mouth: "M181 247 Q200 232 219 247",
+    text: "으윽! 셀 병합 실패!",
+    type: "closed"
+  },
+  {
+    mouth: "M184 239 Q200 264 216 239Z",
+    text: "삐빅! 계산 광인 비상 모드!",
+    type: "side"
+  }
+];
+
+function selectTool(icon, name, button) {
+  toolIcon = icon;
+  toolName = name;
+
+  document.querySelectorAll(".tools button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  button.classList.add("active");
+
+  document.getElementById("message").textContent =
+    name + " 장착 완료!";
+}
+
+function resetFace() {
+  document.getElementById("mouth")
+    .setAttribute("d", "M183 242 Q200 252 217 242");
+
+  document.getElementById("eyes")
+    .setAttribute("opacity", "1");
+
+  document.getElementById("closedEyes")
+    .setAttribute("opacity", "0");
+
+  document.getElementById("sweat")
+    .setAttribute("opacity", "0");
+
+  document.getElementById("glasses")
+    .removeAttribute("transform");
+
+  document.getElementById("pupil1")
+    .setAttribute("cx", "163");
+
+  document.getElementById("pupil2")
+    .setAttribute("cx", "241");
+
+  document.getElementById("character")
+    .classList.remove("hit");
+
+  document.getElementById("effect").textContent = "";
+}
+
+function hitCharacter() {
+  const now = Date.now();
+
+  combo = now - lastHit < 1600 ? combo + 1 : 1;
+  lastHit = now;
+
+  score += 10 + Math.min(combo, 20) * 3;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("combo").textContent = combo;
+
+  clearTimeout(reactionTimer);
+  resetFace();
+
+  const character = document.getElementById("character");
+
+  void character.getBoundingClientRect();
+  character.classList.add("hit");
+
+  const reaction =
+    reactions[Math.floor(Math.random() * reactions.length)];
+
+  document.getElementById("mouth")
+    .setAttribute("d", reaction.mouth);
+
+  if (reaction.type === "closed") {
+    document.getElementById("eyes")
+      .setAttribute("opacity", "0");
+
+    document.getElementById("closedEyes")
+      .setAttribute("opacity", "1");
+  }
+
+  if (reaction.type === "sweat") {
+    document.getElementById("sweat")
+      .setAttribute("opacity", "1");
+  }
+
+  if (reaction.type === "tilt") {
+    document.getElementById("glasses")
+      .setAttribute("transform", "rotate(12 200 193)");
+  }
+
+  if (reaction.type === "side") {
+    document.getElementById("pupil1")
+      .setAttribute("cx", "156");
+
+    document.getElementById("pupil2")
+      .setAttribute("cx", "234");
+  }
+
+  document.getElementById("effect").textContent =
+    toolIcon + " 💥 " +
+    (combo >= 10
+      ? "양민혁 계산 폭주!"
+      : combo >= 5
+        ? combo + "콤보!"
+        : "콩!");
+
+  document.getElementById("message").textContent =
+    reaction.text;
+
+  reactionTimer = setTimeout(resetFace, 750);
+}
+
+function resetGame() {
+  clearTimeout(reactionTimer);
+
+  score = 0;
+  combo = 0;
+  lastHit = 0;
+
+  document.getElementById("score").textContent = "0";
+  document.getElementById("combo").textContent = "0";
+
+  resetFace();
+
+  document.getElementById("message").textContent =
+    "다시 시작! 아이템을 골라줘!";
+}
+</script>
+
+</body>
+</html>
